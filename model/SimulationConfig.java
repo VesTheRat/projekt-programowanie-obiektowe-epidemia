@@ -1,4 +1,4 @@
-package simulator.model;
+package model;
 
 import java.security.InvalidParameterException;
 import java.util.Collections;
@@ -36,11 +36,68 @@ public class SimulationConfig {
             throw new InvalidParameterException("Parameters map cannot be null or empty.");
         }
 
+        //teraz dla jeszcze wiekszego bezpieczenstwa sprawdzenie wszytskich wartosci pod wzgledme poprawnosci i kopia defensywna
+        Map<String, Double> initialStateCopy = new LinkedHashMap<>();
+        for (Map.Entry<String, Double> entry : initialState.entrySet()) {
+            String key = entry.getKey();
+            Double value = entry.getValue();
+            if (key == null || key.isBlank()) {
+                throw new InvalidParameterException("Initial state keys cannot be null or empty.");
+            }
+            if (!Double.isFinite(value) || value < 0 || value == null) {
+                throw new InvalidParameterException("Initial state values must be non-negative finite numbers.");
+            }
+            initialStateCopy.put(key, value);
+        }
+        
+        Map<String, Double> parametersCopy = new LinkedHashMap<>();
+        for (Map.Entry<String, Double> entry : parameters.entrySet()) {
+            String key = entry.getKey();
+            Double value = entry.getValue();
+            if (key == null || key.isBlank()) {
+                throw new InvalidParameterException("Parameter keys cannot be null or empty.");
+            }
+            if (!Double.isFinite(value) || value == null) {
+                throw new InvalidParameterException("Parameter values must be non-negative finite numbers.");
+            }
+            parametersCopy.put(key, value);
+        }
+
+
         this.population = population;
         this.durationDate = durationDate;
         this.timeStep = timeStep;
-        this.initialState = Collections.unmodifiableMap(new LinkedHashMap<>(initialState));
-        this.parameters = Collections.unmodifiableMap(new LinkedHashMap<>(parameters));
+        this.initialState = Collections.unmodifiableMap(initialStateCopy);
+        this.parameters = Collections.unmodifiableMap(parametersCopy);
+    }
+
+    public double getPopulation() {
+        return population;
+    }
+
+    public double getDurationDate() {
+        return durationDate;
+    }
+
+    public double getTimeStep() {
+        return timeStep;
+    }
+
+    public Map<String, Double> getInitialState() {
+        return initialState;
+    }
+
+    public Map<String, Double> getParameters() {
+        return parameters;
+    }
+
+    public double getParameter(String name) {
+        double value = parameters.get(name);
+        if (value == null) {
+            throw new InvalidParameterException("Parameter key not found: " + name);
+        }
+        return value;
+        
     }
 
 
