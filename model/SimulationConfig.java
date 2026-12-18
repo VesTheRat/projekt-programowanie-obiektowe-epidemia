@@ -97,8 +97,5 @@ public class SimulationConfig {
             throw new InvalidParameterException("Parameter key not found: " + name);
         }
         return value;
-        
     }
-
-
 }
