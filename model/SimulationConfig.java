@@ -1,5 +1,6 @@
 package model;
 
+import java.security.DEREncodable;
 import java.security.InvalidParameterException;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -92,7 +93,7 @@ public class SimulationConfig {
     }
 
     public double getParameter(String name) {
-        double value = parameters.get(name);
+        Double value = parameters.get(name);
         if (value == null) {
             throw new InvalidParameterException("Parameter key not found: " + name);
         }
