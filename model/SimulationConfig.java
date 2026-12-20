@@ -1,7 +1,6 @@
 package model;
 
-import java.security.DEREncodable;
-import java.security.InvalidParameterException;
+import exception.InvalidParameterException;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -45,7 +44,7 @@ public class SimulationConfig {
             if (key == null || key.isBlank()) {
                 throw new InvalidParameterException("Initial state keys cannot be null or empty.");
             }
-            if (!Double.isFinite(value) || value < 0 || value == null) {
+            if (value == null || !Double.isFinite(value) || value < 0) {
                 throw new InvalidParameterException("Initial state values must be non-negative finite numbers.");
             }
             initialStateCopy.put(key, value);
@@ -58,8 +57,8 @@ public class SimulationConfig {
             if (key == null || key.isBlank()) {
                 throw new InvalidParameterException("Parameter keys cannot be null or empty.");
             }
-            if (!Double.isFinite(value) || value == null) {
-                throw new InvalidParameterException("Parameter values must be non-negative finite numbers.");
+            if (value == null || !Double.isFinite(value) ) {
+                throw new InvalidParameterException("Parameter values must be finite numbers.");
             }
             parametersCopy.put(key, value);
         }
