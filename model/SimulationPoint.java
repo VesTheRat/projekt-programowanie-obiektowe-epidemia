@@ -1,5 +1,6 @@
 package model;
 
+import exception.InvalidParameterException;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -10,17 +11,22 @@ public final class SimulationPoint {
     private final Map<String, Double> compartments;
 
     public SimulationPoint(double t, Map<String, Double> compartments) {
-        if (Double.isNaN(t) || Double.isInfinite(t) || t < 0.0) {
-            throw new IllegalArgumentException("Czas t musi być skończoną liczbą >= 0.");
+        if (!Double.isFinite(t) || t < 0.0) {
+            throw new InvalidParameterException("t", "Czas t musi być skończoną liczbą >= 0.");
         }
-        Objects.requireNonNull(compartments, "Mapa kompartmentów nie może być null.");
+        if (compartments == null || compartments.isEmpty()) {
+            throw new InvalidParameterException("compartments", "Mapa kompartmentów nie może być null ani pusta.");
+        }
 
         Map<String, Double> copy = new LinkedHashMap<>();
         for (Map.Entry<String, Double> entry : compartments.entrySet()) {
-            String key = Objects.requireNonNull(entry.getKey(), "Nazwa kompartmentu nie może być null.");
+            String key = entry.getKey();
             Double value = entry.getValue();
-            if (value == null || Double.isNaN(value) || Double.isInfinite(value) || value < 0.0) {
-                throw new IllegalArgumentException("Niepoprawna wartość dla kompartmentu " + key + ": " + value);
+            if (key == null || key.isBlank()) {
+                throw new InvalidParameterException("compartments", "Nazwa kompartmentu nie może być pusta.");
+            }
+            if (value == null || !Double.isFinite(value) || value < 0.0) {
+                throw new InvalidParameterException(key, "Wartość kompartmentu musi być skończoną liczbą >= 0.");
             }
             copy.put(key, value);
         }
